@@ -15,7 +15,7 @@ def write_synthetic(raw: Path, n_items: int = 12, seed: int = 42) -> None:
     calendar = pd.DataFrame(
         {
             "date": dates, "wm_yr_wk": 11101 + week, "weekday": dates.day_name(),
-            "wday": (dates.dayofweek + 2) % 7 + 1, "month": dates.month, "year": dates.year,
+            "wday": (dates.day_of_week + 2) % 7 + 1, "month": dates.month, "year": dates.year,
             "d": [f"d_{i}" for i in range(1, N_CALENDAR + 1)],
             "event_name_1": np.where(np.arange(N_CALENDAR) % 50 == 0, "TestEvent", None),
             "event_type_1": np.where(np.arange(N_CALENDAR) % 50 == 0, "Cultural", None),
@@ -28,7 +28,7 @@ def write_synthetic(raw: Path, n_items: int = 12, seed: int = 42) -> None:
         for i in range(n_items):
             dept = f"FOODS_{i % 3 + 1}"
             item = f"{dept}_{i:03d}"
-            lam = rng.gamma(1.2, 2.0) * (1 + 0.3 * (dates[:N_DAYS].dayofweek >= 5))
+            lam = rng.gamma(1.2, 2.0) * (1 + 0.3 * (dates[:N_DAYS].day_of_week >= 5))
             sales = rng.poisson(lam)
             start = int(rng.integers(0, 200))
             sales[:start] = 0
