@@ -106,8 +106,20 @@ def run() -> None:
                              "total_cost": total, "cost_vs_A_pct": (total / a - 1) * 100})
     grid = pd.DataFrame(grid)
 
+    # How much does the comparison depend on the baseline's assumed safety factor?
+    headline_cost = table.set_index("policy").total_cost[f"B: model {int(inv['policy_b_headline'] * 100)}th"]
+    checks = []
+    for factor in inv["policy_a_factor_check"]:
+        lv = {t: level_naive(naive["point"][:, t : t + cover], factor) for t in days}
+        s = summarise(simulate(demand, lv, start, lead), price, *base)
+        checks.append({"safety_factor": factor, "policy_a_cost": s["total_cost"],
+                       "policy_a_fill_rate": s["fill_rate"],
+                       "model_cost_vs_A_pct": (headline_cost / s["total_cost"] - 1) * 100})
+    checks = pd.DataFrame(checks)
+
     results = path("reports") / "results"
     results.mkdir(exist_ok=True)
+    checks.to_csv(results / "inventory_baseline_check.csv", index=False)
     table.to_csv(results / "inventory_policies.csv", index=False)
     grid.to_csv(results / "inventory_sensitivity.csv", index=False)
 
@@ -148,10 +160,17 @@ def run() -> None:
     )
     body = "\n".join([
         "## Inventory simulation", "", sentence, "", md_table(table), "", sens, "", assumptions, "",
+        "**Baseline fairness check:** the gap depends on the safety factor assumed for Policy A (same starting "
+        "stock in each row):", "", md_table(checks), "",
         "![Cost versus service level](reports/figures/inventory_cost_vs_service.png)",
     ])
     (path("reports") / "inventory.md").write_text(
         body + "\n\n## Sensitivity grid\n\n" + md_table(grid) + "\n", encoding="utf-8")
+    narrow = -checks.model_cost_vs_A_pct.max()
+    if narrow > 0:
+        sentence += f" Against stronger baseline safety factors the saving was at least {narrow:.1f}%."
+    else:
+        sentence += " Some stronger baseline safety factors erase this saving."
     (results / "headline.txt").write_text(sentence.replace("**", ""), encoding="utf-8")
     update_readme("inventory", body)
     update_readme("headline", sentence)
@@ -163,6 +182,9 @@ def run() -> None:
             key = r.policy.replace(": ", "_").replace(" ", "_")
             for m in ("total_cost", "fill_rate", "stockout_rate", "avg_inventory_units", "cost_vs_A_pct"):
                 mlflow.log_metric(f"{key}_{m}", getattr(r, m))
+        for r in checks.itertuples():
+            mlflow.log_metric(f"A_factor_{r.safety_factor}_model_vs_A_pct", r.model_cost_vs_A_pct)
+            mlflow.log_metric(f"A_factor_{r.safety_factor}_fill_rate", r.policy_a_fill_rate)
         mlflow.log_artifact(str(path("reports") / "inventory.md"))
         mlflow.log_artifacts(str(results), "results")
     print(sentence, sens, sep="\n")

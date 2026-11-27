@@ -86,6 +86,7 @@ inventory:
   margin_pct: 0.30                # ASSUMPTION: lost-sale cost = 30% of price
   # Policy A: seasonal-naive forecast over the protection interval x (1 + safety_factor)
   policy_a_safety_factor: 0.5     # ASSUMPTION
+  policy_a_factor_check: [0.5, 0.75, 1.0, 1.5]   # baseline fairness check
   # Policy B service levels to test (90th is the headline)
   policy_b_levels: [0.80, 0.90, 0.95]
   policy_b_headline: 0.90

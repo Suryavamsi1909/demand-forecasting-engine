@@ -107,11 +107,22 @@ def run() -> None:
               *(lost or ["- No case found on the folds and groups above."]), ""]
     (path("reports") / "metrics.md").write_text("\n".join(lines), encoding="utf-8")
 
+    held = overall[overall.fold == report_fold].set_index("model")
+    verdict = []
+    for metric, label in COLS.items():
+        if metric == "coverage_80":
+            continue
+        best = held.drop("lightgbm")[metric].idxmin()
+        mine, theirs = held.loc["lightgbm", metric], held.loc[best, metric]
+        word = "better" if mine < theirs else "worse"
+        verdict.append(f"- {label}: LightGBM is {word} than the best baseline ({MODELS[best]}), "
+                       f"{mine:.4f} vs {theirs:.4f}.")
     update_readme("results", "\n".join([
         "## Forecast results", "",
         f"Held-out fold ({report_fold}), logged in MLflow. Subset metric, not leaderboard-comparable. "
         "Full tables: [reports/metrics.md](reports/metrics.md).", "",
         pretty(overall[overall.fold == report_fold], ["model"]), "",
+        *verdict, "",
         f"LightGBM is worse than the best baseline in {len(lost)} fold, group and metric combinations; "
         "each one is listed in the metrics report.",
     ]))

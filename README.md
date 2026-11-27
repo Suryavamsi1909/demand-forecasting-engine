@@ -1,7 +1,7 @@
 # Retail Demand Forecasting and Inventory Decision Engine
 
 <!-- headline:start -->
-_Run the pipeline to generate this section._
+**Simulated under stated assumptions:** inventory cost with the model's 90th percentile policy was 19.9% lower than the seasonal-naive policy, with a fill rate of 92.8% versus 90.3% (+2.5 percentage points). Against stronger baseline safety factors the saving was at least 12.6%.
 <!-- headline:end -->
 
 ## Problem
@@ -45,15 +45,67 @@ Figures: [trend](reports/figures/eda_trend.png), [weekday](reports/figures/eda_w
 <!-- eda:end -->
 
 <!-- results:start -->
-_Run the pipeline to generate this section._
+## Forecast results
+
+Held-out fold (fold3), logged in MLflow. Subset metric, not leaderboard-comparable. Full tables: [reports/metrics.md](reports/metrics.md).
+
+| Model | Weighted RMSSE (subset) | Mean RMSSE | Pinball 0.1 | Pinball 0.5 | Pinball 0.9 | 80% interval coverage |
+|---|---|---|---|---|---|---|
+| Seasonal naive | 1.0424 | 1.0080 | 0.2775 | 0.9194 | 0.5962 | 0.9005 |
+| ETS | 0.8139 | 0.7819 | 0.2280 | 0.7577 | 0.4648 | 0.8492 |
+| LightGBM | 0.8259 | 0.7810 | 0.2319 | 0.7567 | 0.4681 | 0.8502 |
+
+- Weighted RMSSE (subset): LightGBM is worse than the best baseline (ETS), 0.8259 vs 0.8139.
+- Mean RMSSE: LightGBM is better than the best baseline (ETS), 0.7810 vs 0.7819.
+- Pinball 0.1: LightGBM is worse than the best baseline (ETS), 0.2319 vs 0.2280.
+- Pinball 0.5: LightGBM is better than the best baseline (ETS), 0.7567 vs 0.7577.
+- Pinball 0.9: LightGBM is worse than the best baseline (ETS), 0.4681 vs 0.4648.
+
+LightGBM is worse than the best baseline in 26 fold, group and metric combinations; each one is listed in the metrics report.
 <!-- results:end -->
 
 <!-- inventory:start -->
-_Run the pipeline to generate this section._
+## Inventory simulation
+
+**Simulated under stated assumptions:** inventory cost with the model's 90th percentile policy was 19.9% lower than the seasonal-naive policy, with a fill rate of 92.8% versus 90.3% (+2.5 percentage points).
+
+| policy | total_cost | holding_cost | lost_sale_cost | fill_rate | stockout_rate | avg_inventory_units | cost_vs_A_pct |
+|---|---|---|---|---|---|---|---|
+| A: seasonal naive | 32532.9226 | 9209.9445 | 23322.9780 | 0.9026 | 0.0736 | 27.4609 | 0.0000 |
+| B: model 80th | 29230.8239 | 8191.5598 | 21039.2640 | 0.9131 | 0.0511 | 24.5841 | -10.1500 |
+| B: model 90th | 26056.4034 | 8628.6864 | 17427.7170 | 0.9278 | 0.0409 | 25.9051 | -19.9076 |
+| B: model 95th | 24049.8113 | 9024.9623 | 15024.8490 | 0.9375 | 0.0343 | 27.0998 | -26.0755 |
+
+Sensitivity: the headline policy was cheaper than Policy A in 9 of 9 cost settings (change ranged from -23.3% to -13.7%).
+
+Assumptions (not real cost data): lead time 7 days, review every 7 days, holding cost 0.10% of price per unit per day, lost-sale cost 30% of price, Policy A safety factor 0.5, starting stock equal to Policy A's first order-up-to level, nothing on order at the start, unmet demand lost, days independent when combining daily quantiles. Historical sales are censored by past stockouts.
+
+**Baseline fairness check:** the gap depends on the safety factor assumed for Policy A (same starting stock in each row):
+
+| safety_factor | policy_a_cost | policy_a_fill_rate | model_cost_vs_A_pct |
+|---|---|---|---|
+| 0.5000 | 32532.9226 | 0.9026 | -19.9076 |
+| 0.7500 | 30070.9479 | 0.9209 | -13.3502 |
+| 1.0000 | 29816.0566 | 0.9301 | -12.6095 |
+| 1.5000 | 31019.0633 | 0.9416 | -15.9987 |
+
+![Cost versus service level](reports/figures/inventory_cost_vs_service.png)
 <!-- inventory:end -->
 
 <!-- explain:start -->
-_Run the pipeline to generate this section._
+## Explainability
+
+SHAP (SHapley Additive exPlanations) values are on the log scale of the Tweedie point model.
+
+- Top features by share of mean absolute SHAP value: roll_mean_28 (23%), item_id (22%), roll_mean_7 (9%), weekday (9%), store_id (7%).
+- Past-sales features (lags and rolling statistics) account for 47% of the total. This makes business sense: an item's recent selling rate is the natural starting point.
+- Calendar, SNAP (Supplemental Nutrition Assistance Program) and price features adjust that base rate. SHAP describes what the model uses, not cause and effect.
+- FOODS_3_090 at CA_3 (high volume): largest drivers are item_id (+2.22), roll_mean_28 (+0.80), roll_mean_7 (+0.58).
+- FOODS_2_370 at CA_1 (slow moving): largest drivers are roll_mean_28 (-0.41), weekday (+0.18), item_id (-0.07).
+
+![SHAP summary](reports/figures/shap_summary.png)
+
+Single-series examples: [high volume](reports/figures/shap_high_volume.png), [slow moving](reports/figures/shap_slow_moving.png).
 <!-- explain:end -->
 
 ## Limitations
@@ -62,6 +114,8 @@ _Run the pipeline to generate this section._
 - The metric is a subset version and is **not comparable to the M5 leaderboard**.
 - Inventory results are simulated under assumed costs, lead time and review period. No real cost data is used.
 - One 28-day window is simulated, with the same starting stock for every policy, so early days are similar.
+- The inventory gap depends on the assumed baseline safety factor (see the fairness check), and the baseline is
+  seasonal naive, not the stronger ETS forecast.
 - Combining daily quantiles assumes independent days.
 - Recorded sales are censored by past stockouts, so true demand may be higher.
 - Baseline intervals assume normally distributed errors.

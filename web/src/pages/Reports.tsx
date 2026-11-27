@@ -95,24 +95,25 @@ export function Inventory({ r }: { r: Results }) {
     (s) => s.policy === policy && s.holding_pct_per_day === h && s.margin_pct === m)!.cost_vs_A_pct;
   const shade = (v: number) =>
     `rgba(${v < 0 ? "42,120,214" : "235,104,52"},${Math.min(Math.abs(v) / 80, 0.5)})`;
-  const points = r.policies.map((p) => ({ x: p.fill_rate * 100, y: p.total_cost, name: p.policy }));
+  const points = r.policies.map((p) => ({ x: p.fill_rate * 100, y: p.total_cost, name: p.policy,
+    short: p.policy.startsWith("A") ? "Baseline" : p.policy.split(" ").pop() }));
   return (
     <>
       <Header title="Inventory policies"
         sub="Simulated on the held-out 28 days under assumed lead time and costs. These are not real savings." />
       <Card title="Cost vs fill rate">
         <ResponsiveContainer width="100%" height={340}>
-          <ScatterChart margin={{ right: 110, top: 16 }}>
+          <ScatterChart margin={{ right: 24, top: 24 }}>
             <CartesianGrid stroke="var(--line)" />
             <XAxis type="number" dataKey="x" name="Fill rate %" domain={["auto", "auto"]}
-              tickFormatter={(v) => f(v, 1) + "%"} />
+              padding={{ left: 40, right: 56 }} tickFormatter={(v) => f(v, 1) + "%"} />
             <YAxis type="number" dataKey="y" name="Simulated cost" width={80} domain={["auto", "auto"]} />
             <Tooltip formatter={(v) => f(Number(v), 1)} />
-            <Scatter data={points}>
+            <Scatter data={points} isAnimationActive={false}>
               {points.map((p) => (
                 <Cell key={p.name} fill={p.name.startsWith("A") ? MODEL.seasonal_naive.color : MODEL.lightgbm.color} />
               ))}
-              <LabelList dataKey="name" position="right" fontSize={11} />
+              <LabelList dataKey="short" position="top" fontSize={11} />
             </Scatter>
           </ScatterChart>
         </ResponsiveContainer>

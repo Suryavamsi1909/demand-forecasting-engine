@@ -1,0 +1,1 @@
+Simulated under stated assumptions: inventory cost with the model's 90th percentile policy was 19.9% lower than the seasonal-naive policy, with a fill rate of 92.8% versus 90.3% (+2.5 percentage points). Against stronger baseline safety factors the saving was at least 12.6%.
