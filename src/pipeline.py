@@ -6,7 +6,7 @@ import importlib
 
 from src.config import set_seed
 
-STAGES = {"data": ("src.data", "run")}
+STAGES = {"data": ("src.data", "run"), "eda": ("src.eda", "run")}
 
 
 def main() -> None:
