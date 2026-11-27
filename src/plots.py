@@ -6,9 +6,9 @@ import re
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
-from src.config import ROOT, path  # noqa: E402
+from src.config import ROOT, path
 
 BLUE, ORANGE = "#2a78d6", "#eb6834"  # colour-vision-safe pair (validated)
 INK, MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e7e6e2", "#fcfcfb"
@@ -41,7 +41,7 @@ def update_readme(section: str, body: str) -> None:
     start, end = f"<!-- {section}:start -->", f"<!-- {section}:end -->"
     block = f"{start}\n{body.strip()}\n{end}"
     if start in text:
-        text = re.sub(re.escape(start) + ".*?" + re.escape(end), lambda _: block, text, flags=re.S)
+        text = re.sub(re.escape(start) + ".*?" + re.escape(end), lambda _: block, text, flags=re.DOTALL)
     else:
         text = text.rstrip() + ("\n\n" if text else "") + block + "\n"
     readme.write_text(text, encoding="utf-8")

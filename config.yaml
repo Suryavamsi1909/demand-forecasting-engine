@@ -68,7 +68,10 @@ lightgbm:
     lambda_l2: 0.1
     verbose: -1
   tweedie_variance_power: 1.1
-  # Light tuning grid, evaluated on tuning_folds only
+  # Light tuning: the base parameters plus n_trials random grid points, scored on
+  # tuning_folds only, each trained on a row sample to fit an 8 GB laptop.
+  tuning_trials: 8
+  tuning_row_sample: 0.25
   tuning_grid:
     learning_rate: [0.03, 0.08]
     num_leaves: [31, 127]

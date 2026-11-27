@@ -10,6 +10,11 @@ STAGES = {
     "data": ("src.data", "run"),
     "eda": ("src.eda", "run"),
     "baselines": ("src.baselines", "run"),
+    "train": ("src.train", "run"),
+    "evaluate": ("src.evaluate", "run"),
+    "inventory": ("src.inventory", "run"),
+    "explain": ("src.explain", "run"),
+    "export": ("src.export", "run"),
 }
 
 
