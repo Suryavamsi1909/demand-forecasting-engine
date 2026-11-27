@@ -1,0 +1,37 @@
+# Data (never commit raw or row-level derived M5 data)
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+powerbi/*.csv
+
+# Experiment tracking and model artifacts
+mlruns/
+mlartifacts/
+mlflow.db
+artifacts/*
+!artifacts/.gitkeep
+
+# Power BI cache
+powerbi/*.pbix.bak
+powerbi/.pbi*/
+*.pbit.bak
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.ipynb_checkpoints/
+
+# Web
+web/node_modules/
+web/dist/
+web/.vite/
+
+# Secrets / local
+.env
+kaggle.json
+access_token

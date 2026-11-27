@@ -1,0 +1,99 @@
+# All project parameters live here (spec rule 7). Fixed seed 42.
+seed: 42
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  reports: reports
+  figures: reports/figures
+  artifacts: artifacts
+  powerbi: powerbi
+  mlflow_db: mlflow.db          # local SQLite tracking store; override with MLFLOW_TRACKING_URI
+  mlflow_artifacts: mlartifacts
+
+kaggle:
+  competition: m5-forecasting-accuracy
+  files: [calendar.csv, sales_train_evaluation.csv, sell_prices.csv]
+
+database:
+  # Overridable with env vars PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE
+  host: localhost
+  port: 5432
+  user: dfe
+  password: dfe
+  dbname: dfe
+
+scope:
+  state: CA
+  stores: [CA_1, CA_2, CA_3]
+  category: FOODS
+
+forecast:
+  horizon: 28
+  # Rolling-origin folds: each forecasts the 28 days after `train_end`.
+  # Last fold ends at d_1941 (last available day).
+  folds:
+    - {name: fold1, train_end: 1857, test_start: 1858, test_end: 1885}
+    - {name: fold2, train_end: 1885, test_start: 1886, test_end: 1913}
+    - {name: fold3, train_end: 1913, test_start: 1914, test_end: 1941}
+  tuning_folds: [fold1, fold2]
+  report_fold: fold3
+  # First day used for model training rows (memory guard for an 8 GB machine).
+  train_start_day: 1000
+
+features:
+  lags: [28, 35, 42]
+  rolling_windows: [7, 28]
+  rolling_shift: 28
+  price_avg_weeks: 4
+  categorical: [item_id, store_id, dept_id]
+
+baselines:
+  ets:
+    mode: per_series          # per_series | aggregated (fallback if too slow)
+    seasonal_periods: 7
+    history_days: 365         # fit ETS on the last N days of each series
+    n_jobs: 4
+
+lightgbm:
+  quantiles: [0.1, 0.5, 0.9]
+  base_params:
+    n_estimators: 800
+    learning_rate: 0.05
+    num_leaves: 63
+    min_data_in_leaf: 100
+    feature_fraction: 0.8
+    bagging_fraction: 0.8
+    bagging_freq: 1
+    lambda_l2: 0.1
+    verbose: -1
+  tweedie_variance_power: 1.1
+  # Light tuning grid, evaluated on tuning_folds only
+  tuning_grid:
+    learning_rate: [0.03, 0.08]
+    num_leaves: [31, 127]
+    min_data_in_leaf: [50, 200]
+    feature_fraction: [0.6, 0.9]
+
+inventory:
+  # ---- ASSUMPTIONS (not real Walmart cost data) ----
+  lead_time_days: 7               # ASSUMPTION
+  review_period_days: 7           # ASSUMPTION
+  holding_cost_pct_per_day: 0.001 # ASSUMPTION: holding cost per unit per day = 0.1% of price
+  margin_pct: 0.30                # ASSUMPTION: lost-sale cost = 30% of price
+  # Policy A: seasonal-naive forecast over the protection interval x (1 + safety_factor)
+  policy_a_safety_factor: 0.5     # ASSUMPTION
+  # Policy B service levels to test (90th is the headline)
+  policy_b_levels: [0.80, 0.90, 0.95]
+  policy_b_headline: 0.90
+  sensitivity:
+    holding_cost_pct_per_day: [0.0005, 0.001, 0.002]
+    margin_pct: [0.15, 0.30, 0.50]
+
+explain:
+  shap_sample_rows: 5000
+  example_series: 2
+
+api:
+  model_version: v1
+  snapshot_days: 70

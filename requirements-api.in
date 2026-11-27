@@ -1,0 +1,9 @@
+# Slim runtime for the serving image: no shap, statsmodels or mlflow.
+pandas
+numpy
+pyarrow
+pyyaml
+lightgbm
+fastapi
+uvicorn[standard]
+pydantic
