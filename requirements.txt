@@ -355,6 +355,8 @@ scipy==1.17.1
     #   statsmodels
 shap==0.51.0
     # via -r requirements.in
+six==1.17.0
+    # via -r requirements.in
 skops==0.16.0
     # via mlflow
 slicer==0.0.8
