@@ -15,7 +15,8 @@ compares the simulated inventory cost with a simple baseline.
 - M5 Forecasting - Accuracy (Walmart) from [Kaggle](https://www.kaggle.com/competitions/m5-forecasting-accuracy).
 - California (CA), stores CA_1, CA_2, CA_3, category FOODS: 4,311 item-store series, 1,941 days.
 - Forecast horizon 28 days. Three rolling-origin folds; the last one ends on the last day of data.
-- No raw or row-level derived data is committed. Download it with your own Kaggle account and check the
+- No raw data files are committed. The Power BI report (`powerbi/demand_engine.pbix`) does embed item-level
+  data derived from the competition files. Download the raw data with your own Kaggle account and check the
   competition rules before publishing anything derived from it.
 - Data checks: [reports/data_quality.md](reports/data_quality.md).
 
