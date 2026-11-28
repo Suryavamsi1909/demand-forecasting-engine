@@ -35,7 +35,3 @@ web/.vite/
 .env
 kaggle.json
 access_token
-
-# Power BI files with item-level M5 data (check Kaggle rules before publishing)
-powerbi/*.pbix
-reports/figures/powerbi_1.png
